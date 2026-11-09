@@ -32,9 +32,9 @@ def main():
     flat_darks = get_files(data_dir/"flat_darks")
     print(f"Found {len(lights)} lights, {len(darks)} darks, {len(flats)} flats, {len(flat_darks)} flat darks")
 
+    #Make master frames for calibration
     master_dark=make_master(darks)
-    master_flat_dark=make_master(flat_darks)
-    master_flat=make_master(flats) - master_flat_dark
+    master_flat=make_master_flat(flats, flat_darks)
 
 
     #Process the frames.
