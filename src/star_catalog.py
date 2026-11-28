@@ -87,7 +87,7 @@ def build_star_catalog(axy_path, wcs_path, obs_time_utc, site, cache_dir, mag_mi
 
     #Arranging all values into the rows after sorting out crowded stars, stars below alt 30 deg and over or under saturated stars
     rows = []
-    alt_all = altitude_of_target(cra, cdec, site["lat"], site["lon"], obs_time_utc)
+    alt_all = altitude_of_target(cra, cdec, site["lat"], site["lon"], obs_time_utc, height= site["elevation"])
     for c, d in best.items():
         if not (mag_min <= vt[c] <= mag_max) or not np.isfinite(alt_all[c]) or alt_all[c] < min_alt_deg:
             continue
