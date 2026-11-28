@@ -42,7 +42,7 @@ def fetch_tycho(ra_deg, dec_deg, radius_deg, vt_max, cache_dir):
     return res[0]
 
 #Building the star catalog
-def build_star_catalog(axy_path, wcs_path, obs_time_utc, site, cache_dir="data/catalog_cache", mag_min=3, mag_max=6, match_px=4.0, 
+def build_star_catalog(axy_path, wcs_path, obs_time_utc, site, cache_dir, mag_min=3, mag_max=6, match_px=4.0, 
                        n_brightest=400,min_alt_deg=30.0, crowd_px=16.0):
 
     #Read wcs.fits   
