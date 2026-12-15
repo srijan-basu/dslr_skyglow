@@ -1,10 +1,13 @@
 import json
 import numpy as np
 from pathlib import Path
+from astropy.io import fits
+from astropy.wcs import WCS, utils
 from src.raw_loader import load_green
 from src.calibration import calibrate, make_master, make_master_flat
 from src.calibrate_zp import zp
 from src.star_catalog import build_star_catalog
+from src.sky_brightness import skyglow
 
 ROOT = Path(__file__).resolve().parent
 
@@ -50,15 +53,29 @@ def main():
         axy_path = data_dir/"zp"/f"{z.stem}_axy.fits"
         wcs_path = data_dir/"zp"/f"{z.stem}_wcs.fits"
         #Create ref star catalog
-        stars=build_star_catalog(axy_path, wcs_path, site["time"], site)
+        stars=build_star_catalog(axy_path, wcs_path, site["time"], site, cache_dir=data_dir/"catalog_cache", mag_max=12)
 
-        zps.append(zp(z_calibrated, stars, cfg["exposure_time"], w))
+        zps.append(zp(z_calibrated, stars, cfg["exposure_time"], w, snr_min = 15))
 
     print(f"{'Sl no.':<5}{'ZP(mag)':10}{'err':8}{'stars used':5}")
     for i, (zp_med, err, n) in enumerate(zps, start=1):
         print(f"{i:<5}{zp_med:10.5f}{err:8.3f}{n:5d}")
 
-    #TODO: Add the final skybrightness calculations.
+    zp_med= np.median([row[0] for row in zps])
+    print(f"Median zp: {zp_med}")
+
+    #Calculate the pixel scale in arcsec per pixel from wcs.fits
+    #Using the first zp frame as pixel scale will remain same for lens and focal length
+    with fits.open(wcs_path) as h:
+        w = WCS(h[0].header, naxis=2)
+        pxl_scl=float(np.mean(utils.proj_plane_pixel_scales(w)) * 3600)
+
+    sb=[]
+    for l in lights:
+        frame = calibrate(l, master_dark, master_flat)
+        sb.append(skyglow(frame, cfg["exposure_time"], zp_med, pxl_scl))
+    for s in sb:
+        print(s)
 
 if __name__ == "__main__":
     main()
