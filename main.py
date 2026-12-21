@@ -9,6 +9,7 @@ from src.calibrate_zp import zp
 from src.star_catalog import build_star_catalog
 from src.sky_brightness import skyglow
 from src.photometry_tools import clipped_median
+from src.results import log
 
 ROOT = Path(__file__).resolve().parent
 
@@ -56,7 +57,7 @@ def main():
         #Create ref star catalog
         stars=build_star_catalog(axy_path, wcs_path, site["time"], site, cache_dir=data_dir/"catalog_cache", mag_max=12)
 
-        zps.append(zp(z_calibrated, stars, cfg["exposure_time"], w, snr_min = 15))
+        zps.append(zp(z_calibrated, stars, cfg["exposure_time"], w, snr_min = 12))
 
     print(f"{'Slno.':<6}{'ZP(mag)':^10}{'err':^8}{'stars used':^10}")
     for i, (zp_med, err, n) in enumerate(zps, start=1):
@@ -83,6 +84,11 @@ def main():
 
     sb_med,sb_sprd,_ = clipped_median(sb)
     print(f"Sky Brightness(mag/arcsec^2)={sb_med:.5f}\tspread={sb_sprd:.5f}")
+
+    #Log the results
+    print(f"logging night: {str(data_dir.name)} ...")
+    log(ROOT/"skyglow_log.csv",dict(night=data_dir.name, zp=round(zp_med,5), sb=round(sb_med,5), sb_err=round(sb_sprd), pixel_scale=pxl_scl))
+    print("Night succesfully logged in skyglow_log.csv")
 if __name__ == "__main__":
     main()
 
