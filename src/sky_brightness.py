@@ -8,7 +8,6 @@ def skyglow(frame, exp, zp, pixel_scale, crop_half=400):
     adu, _, _ = clipped_median(patch)
     if not np.isfinite(adu) or adu<= 0:
         raise ValueError(f"Sky ADU level must be positive, got {adu}. Check dark/flat calibration.")
-    print(adu)
     mag = float(zp-2.5*np.log10(adu/exp)+5*np.log10(pixel_scale))
     return mag
 
