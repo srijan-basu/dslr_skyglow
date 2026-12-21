@@ -1,6 +1,7 @@
 *.CR3
 *.cr3
 config.json
+skyglow_log.csv
 data/
 
 __pycache__/
