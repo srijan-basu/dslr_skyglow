@@ -8,6 +8,7 @@ from src.calibration import calibrate, make_master, make_master_flat
 from src.calibrate_zp import zp
 from src.star_catalog import build_star_catalog
 from src.sky_brightness import skyglow
+from src.photometry_tools import clipped_median
 
 ROOT = Path(__file__).resolve().parent
 
@@ -57,9 +58,9 @@ def main():
 
         zps.append(zp(z_calibrated, stars, cfg["exposure_time"], w, snr_min = 15))
 
-    print(f"{'Sl no.':<5}{'ZP(mag)':10}{'err':8}{'stars used':5}")
+    print(f"{'Slno.':<6}{'ZP(mag)':^10}{'err':^8}{'stars used':^10}")
     for i, (zp_med, err, n) in enumerate(zps, start=1):
-        print(f"{i:<5}{zp_med:10.5f}{err:8.3f}{n:5d}")
+        print(f"{i:<6}{zp_med:^10.5f}{err:^8.3f}{n:^10d}")
 
     zp_med= np.median([row[0] for row in zps])
     print(f"Median zp: {zp_med}")
@@ -70,13 +71,18 @@ def main():
         w = WCS(h[0].header, naxis=2)
         pxl_scl=float(np.mean(utils.proj_plane_pixel_scales(w)) * 3600)
 
+    #Calculate the skybrightness in mag/arcsec^2 and print
     sb=[]
     for l in lights:
         frame = calibrate(l, master_dark, master_flat)
         sb.append(skyglow(frame, cfg["exposure_time"], zp_med, pxl_scl))
-    for s in sb:
-        print(s)
 
+    print(f"{'Slno.':<6}{'SkyGlow(mag/arcsec^2)':^20}")
+    for i, sbs in enumerate(sb, start=1):
+        print(f"{i:<6}{sbs:^20.5f}")
+
+    sb_med,sb_sprd,_ = clipped_median(sb)
+    print(f"Sky Brightness(mag/arcsec^2)={sb_med:.5f}\tspread={sb_sprd:.5f}")
 if __name__ == "__main__":
     main()
 
