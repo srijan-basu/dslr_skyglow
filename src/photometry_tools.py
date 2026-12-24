@@ -46,7 +46,7 @@ def centroid(img, x, y, r=3.0, r_in=5.0, r_out=8.0, max_shift=2.5):
         yy, xx = np.mgrid[b:d, a:c]
 
         #weight = |star flux-sky brightness|
-        w = np.clip(img[b:d, a:c] - sky, 0, None)
+        w = np.clip(np.nan_to_num(img[b:d, a:c] - sky, nan=0.0), 0, None)
         w[np.hypot(xx - x, yy - y) > r] = 0
         if w.sum() <= 0:
             return None
