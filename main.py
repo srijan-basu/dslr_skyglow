@@ -67,7 +67,7 @@ def main():
     print(f"Median zp: {zp_med}")
 
     #Calculate the pixel scale in arcsec per pixel from wcs.fits
-    #Using the first zp frame as pixel scale will remain same for lens and focal length
+    #Using the last zp frame as pixel scale will remain same for lens and focal length
     with fits.open(wcs_path) as h:
         w = WCS(h[0].header, naxis=2)
         pxl_scl=float(np.mean(utils.proj_plane_pixel_scales(w)) * 3600)
@@ -87,7 +87,7 @@ def main():
 
     #Log the results
     print(f"logging night: {str(data_dir.name)} ...")
-    log(ROOT/"skyglow_log.csv",dict(night=data_dir.name, zp=round(zp_med,5), sb=round(sb_med,5), sb_err=round(sb_sprd), pixel_scale=pxl_scl))
+    log(ROOT/"skyglow_log.csv",dict(night=data_dir.name, zp=round(zp_med,5), sb=round(sb_med,5), sb_err=round(sb_sprd, 5), pixel_scale=pxl_scl))
     print("Night succesfully logged in skyglow_log.csv")
 if __name__ == "__main__":
     main()
