@@ -2,7 +2,7 @@
 import csv
 from pathlib import Path
 
-FIELDS=["night","zp","sb","sb_err","pixel_scale"]
+FIELDS=["night","zp","sb","spread","pixel_scale"]
 
 def log(path, row):
     path = Path(path)
